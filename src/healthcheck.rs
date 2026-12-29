@@ -20,14 +20,18 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
 const PROBE_USER_AGENT: &str = "ipcheck-probe";
 
 pub fn run() -> ! {
-    let addr: SocketAddr = PROBE_ADDR.parse().expect("PROBE_ADDR is a valid address");
-    match probe(addr) {
+    match probe_self() {
         Ok(()) => exit(0),
         Err(e) => {
             eprintln!("healthcheck failed: {e}");
             exit(1);
         }
     }
+}
+
+/// Probe the listener this binary serves.
+pub fn probe_self() -> Result<(), String> {
+    probe(PROBE_ADDR.parse().expect("PROBE_ADDR is a valid address"))
 }
 
 /// Only the healthcheck's own requests: OPTIONS, from loopback, with the
